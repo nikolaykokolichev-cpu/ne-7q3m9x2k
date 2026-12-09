@@ -1,0 +1,19 @@
+/* Bordeaux glass theme – shared by all tabs */
+:root,:root[data-theme]{color-scheme:light;
+ --bg:transparent!important;--panel:rgba(255,250,248,.55)!important;--panel2:rgba(255,255,255,.35)!important;--card:rgba(255,250,248,.55)!important;
+ --fg:#2a1218!important;--ink:#2a1218!important;--fg2:#6d4a52!important;--mut:#7a565e!important;--line:rgba(130,33,52,.16)!important;--grid:rgba(130,33,52,.10)!important;
+ --c1:#822134!important;--c2:#181212!important;--accent:#822134!important;--acc:#822134!important;--sel:#181212!important;--chip:rgba(255,255,255,.55)!important;
+ --muted:#c9a9a9!important;--a25:#d9b9bd!important;--shadow:0 8px 28px rgba(81,19,35,.12)!important;--ok:#2f7a4a!important;--good:#2f7a4a!important;--warn:#a85a10!important;--bad:#a3182b!important;--wbg:rgba(255,238,200,.7)!important;--bbg:rgba(253,221,224,.8)!important}
+html,body{background:transparent!important;color:var(--fg)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+h1,h2{font-family:Inter,system-ui,sans-serif!important}
+h1{font-weight:600!important;letter-spacing:-.01em}
+.card,.tile,.kpi,.sc,#bar,table{backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
+.card,.tile,.kpi{background:var(--panel)!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:24px!important;box-shadow:var(--shadow)!important}
+#bar{background:rgba(255,250,248,.5)!important;border:1px solid rgba(255,255,255,.55);border-radius:20px;padding:8px 12px!important}
+.chip{border-radius:999px!important}
+.btn,button.s,nav button,button.b,select,input,textarea{border-radius:999px!important}
+button.b,nav button.on{background:#181212!important;border-color:#181212!important;color:#fff!important}
+nav button{background:rgba(255,255,255,.5)!important}
+th{background:rgba(255,250,248,.85)!important}
+td:first-child,th:first-child{background:rgba(255,250,248,.85)!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(130,33,52,.35);border-radius:8px}

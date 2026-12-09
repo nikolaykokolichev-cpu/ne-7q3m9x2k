@@ -1,0 +1,73 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>По дни</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:6px 4px 40px;font:14px/1.45 Inter,system-ui,sans-serif;color:#2a1218;background:transparent}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.logo{font-size:20px;font-weight:600}.logo i{font-family:Georgia,serif;font-weight:400;color:#822134}
+.nav{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.35)}.nav b{padding:6px 16px;border-radius:999px;font-weight:500;font-size:13.5px;color:#6d4a52}.nav b.on{background:#181212;color:#fff}
+.card{background:rgba(255,250,248,.6);border:1px solid rgba(255,255,255,.6);border-radius:26px;padding:16px 18px;margin-bottom:14px;box-shadow:0 8px 28px rgba(81,19,35,.12);backdrop-filter:blur(18px);overflow-x:auto}
+h2{margin:0 0 2px;font-size:17px}.sub{color:#7a565e;font-size:12.5px;margin:0 0 12px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dc{border:1px solid rgba(130,33,52,.28);background:rgba(255,255,255,.6);border-radius:16px;padding:7px 12px;cursor:pointer;min-width:74px;text-align:center;font:inherit;color:#2a1218}
+.dc small{display:block;font-size:11px;color:#7a565e}.dc b{font-size:15px;font-variant-numeric:tabular-nums}.dc.on{background:#822134;color:#fff;border-color:#822134}.dc.on small{color:#f1d7dc}
+.dc.fut{opacity:.45;cursor:default}
+.mode{display:inline-flex;gap:0;border-radius:999px;border:1px solid rgba(130,33,52,.3);overflow:hidden;margin-left:6px}.mode button{border:0;background:rgba(255,255,255,.55);padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;color:#822134}.mode button.on{background:#181212;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(130,33,52,.12);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle}
+th{color:#7a565e;font-weight:600;font-size:12px;background:rgba(255,250,248,.85)}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fbf3f1;z-index:2;box-shadow:2px 0 4px -2px rgba(81,19,35,.18)}
+tr.sv td{font-weight:700;background:rgba(130,33,52,.05)}tr.sv td:first-child{background:#f4e6e4}tr.rp td:first-child{padding-left:44px;font-weight:500}tr.rp td{font-size:12.5px}
+tr.t td{font-weight:700;border-top:2px solid rgba(130,33,52,.3)}tr.t td:first-child{background:#ecd9d9}
+.pl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid #822134;color:#822134;font-weight:700;cursor:pointer;margin-right:8px;background:#fff;font-size:15px;line-height:1;user-select:none}
+.v{font-weight:600}.p{display:block;font-size:11.5px;font-weight:600}.g{color:#2f7a4a}.a{color:#a85a10}.r{color:#a3182b}.n{color:#7a565e}
+.bar{display:block;height:5px;border-radius:3px;background:rgba(130,33,52,.12);margin-top:3px;min-width:84px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#822134,#a33a4e)}
+.al{background:rgba(201,121,138,.10)}.al small{display:block;font-size:11.5px;color:#7a565e}
+.lg{font-size:12px;color:#7a565e;margin-top:8px}.note{font-size:12px;color:#7a565e;margin-top:6px}
+</style></head><body>
+<div class="card"><h2>Изпълнение по дни</h2><p class="sub">Избери ден: виждаш всеки екип и търговец по трите категории и Алое. Цел за ден = месечната цел ÷ 21 работни дни. Натисни „+“ до супервайзор, за да се отворят търговците му.</p>
+<div class="days" id="days"></div>
+<div><span class="mode"><button id="m1" class="on">Само този ден</button><button id="m2">Натрупано до този ден</button></span></div></div>
+<div class="card"><table id="tb"></table>
+<div class="lg">Зелено ≥ 100% от целта за деня · кехлибарено 70–99% · червено &lt; 70%. Алое е част от Негазираните и е показано отделно (€ и стекове по 6 бутилки), без дневна цел: целта за Алое е за обекти с 3+ стека за месеца.</div>
+<div class="note">Негазирано = групи 2.1.2.* вкл. Алое; Газирано = 2.1.1.*, 2.2.*, газирана вода 2.1.4.3/4; Вода (с чай) = трапезна вода + студен чай. Всичко в € без ДДС.</div></div>
+<script>
+const F=n=>Math.round(n).toLocaleString('bg-BG').replace(/\u00a0/g,' ');
+const wd=['нд','пн','вт','ср','чт','пт','сб'];
+const catOf=g=>{const c=g.split(':')[0];if(c==='2.1.2.401')return'aloe';if(c==='2.1.4.3'||c==='2.1.4.4')return'carb';if(c.startsWith('2.1.1')||c.startsWith('2.2'))return'carb';if(c.startsWith('2.1.2'))return'still';return'water'};
+const nz=s=>s.replace(/\s+/g,' ').trim();
+let D,sel,mode=1,open={},R,PL,svs;
+function build(j){
+ const M=j.months[j.current],f=M.facts,nd=f.days.length,work=M.meta.workdays.length;
+ const gc=f.pg.map(catOf),zn=f.zr.map(x=>nz(x.split('¦')[0]));
+ const reps=M.plan.map(p=>({id:p.id,name:p.rep,sv:p.supervisor,zones:p.erp_zones.split('|').map(nz),t:[p.target,p.target_still,p.target_carb,p.target_water]}));
+ reps.push({id:'PL',name:'ТЗ Пловдив 1',sv:'—',zones:['ТЗ ПЛОВДИВ 1'],t:[0,0,0,0]});
+ const zm={};reps.forEach(r=>r.zones.forEach(z=>zm[z]=r.id));
+ const agg={};reps.forEach(r=>agg[r.id]=f.days.map(()=>[0,0,0,0,0,0]));
+ for(let i=0;i<f.day.length;i++){const id=zm[zn[f.z[i]]];if(!id)continue;const a=agg[id][f.day[i]],v=f.v[i],c=gc[f.g[i]];
+  if(c==='aloe'){a[3]+=v;a[4]+=f.u[i];a[0]+=v}else a[c==='still'?0:c==='carb'?1:2]+=v;a[5]+=v}
+ D={days:f.days,work,reps,agg};R=reps.filter(r=>r.id!=='PL');PL=reps.find(r=>r.id==='PL');svs=[...new Set(R.map(r=>r.sv))];
+}
+function vals(id){const rows=D.agg[id];const s=[0,0,0,0,0,0];for(let k=mode==1?sel:0;k<=sel;k++)rows[k].forEach((x,i)=>s[i]+=x);return s}
+const nd=()=>mode==1?1:sel+1;
+function cell(v,t){if(!t)return `<span class="v">${F(v)}</span><span class="p n">—</span>`;
+ const dt=t/D.work*nd(),p=v/dt*100,c=p>=100?'g':p>=70?'a':'r';
+ return `<span class="v">${F(v)}</span><span class="p ${c}">${p.toFixed(0)}% от ${F(dt)}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`}
+function rowHTML(name,s,t,cls,pre){
+ const al=`<td class="al"><span class="v">${F(s[3])}</span><small>${(s[4]/6).toFixed(0)} стека · ${F(s[4])} бут.</small></td>`;
+ return `<tr class="${cls}"><td>${pre||''}${name}</td><td>${cell(s[5],t[0])}</td><td>${cell(s[0],t[1])}</td><td>${cell(s[1],t[2])}</td><td>${cell(s[2],t[3])}</td>${al}</tr>`}
+function sum(list){const s=[0,0,0,0,0,0],t=[0,0,0,0];list.forEach(r=>{vals(r.id).forEach((x,i)=>s[i]+=x);r.t.forEach((x,i)=>t[i]+=x)});return[s,t]}
+function render(){
+ const dd=document.getElementById('days');dd.innerHTML='';
+ D.days.forEach((d,k)=>{let tot=0;R.forEach(r=>tot+=D.agg[r.id][k][5]);const T=R.reduce((a,r)=>a+r.t[0],0)/D.work,p=tot/T*100;
+  const b=document.createElement('button');b.className='dc'+(k==sel?' on':'');const dt=new Date(d+'T12:00:00');
+  b.innerHTML=`<small>${wd[dt.getDay()]} ${d.slice(8)}.${d.slice(5,7)}</small><b>${F(tot)}</b><small>${p.toFixed(0)}%</small>`;b.onclick=()=>{sel=k;render()};dd.appendChild(b)});
+ const rest=D.work-D.days.length;if(rest>0){const e=document.createElement('div');e.className='dc fut';e.innerHTML=`<small>остават</small><b>${rest}</b><small>работни дни</small>`;dd.appendChild(e)}
+ document.getElementById('m1').className=mode==1?'on':'';document.getElementById('m2').className=mode==2?'on':'';
+ const dl=D.days[sel];let h=`<tr><th>${mode==1?'Ден '+dl.slice(8)+'.'+dl.slice(5,7):'Натрупано 01–'+dl.slice(8)+'.'+dl.slice(5,7)}</th><th>Общо</th><th>Негазирано</th><th>Газирано</th><th>Вода (с чай)</th><th>Алое</th></tr>`;
+ svs.forEach(sv=>{const L=R.filter(r=>r.sv==sv),[s,t]=sum(L),o=open[sv];
+  h+=rowHTML('СВ '+sv,s,t,'sv',`<span class="pl" data-sv="${sv}">${o?'−':'+'}</span>`);
+  if(o)L.forEach(r=>{h+=rowHTML(r.name,vals(r.id),r.t,'rp')})});
+ const [s,t]=sum(R);h+=rowHTML('Общо СВ екип (8 ТП)',s,t,'t');
+ h+=rowHTML('ТЗ Пловдив 1 (собствен обем, без цел)',vals('PL'),[0,0,0,0],'rp');
+ document.getElementById('tb').innerHTML=h;
+ document.querySelectorAll('.pl').forEach(x=>x.onclick=()=>{open[x.dataset.sv]=!open[x.dataset.sv];render()})}
+document.getElementById('m1').onclick=()=>{mode=1;render()};document.getElementById('m2').onclick=()=>{mode=2;render()};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{build(j);sel=D.days.length-1;render();
+ const s=()=>setTimeout(()=>{try{parent.postMessage({trkH:Math.ceil(document.body.getBoundingClientRect().height)+12},"*")}catch(e){}},60);try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}s()}).catch(e=>{document.getElementById('tb').innerHTML='<tr><td>Грешка при зареждане на данните</td></tr>'});
+</script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ники и Евгени</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="shortcut icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ники и Евгени"><meta name="theme-color" content="#822134">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a1218;background:#d9b3aa;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 50% at 15% 10%,#e6c7c0 0,transparent 70%),radial-gradient(55% 55% at 90% 20%,#c98f86 0,transparent 70%),radial-gradient(60% 60% at 70% 100%,#b99886 0,transparent 70%),linear-gradient(160deg,#e3c2b8,#b99886);filter:blur(10px)}
+.wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:14px 16px 0}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.logo{font-size:20px;font-weight:600;letter-spacing:-.02em;color:#2a1218}.logo i{font-family:Georgia,serif;font-weight:400;color:#822134}
+.nav{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.35);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 28px rgba(81,19,35,.15)}
+.nav button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;color:#511323;transition:.25s}
+.nav button.on{background:#fff;color:#181212;font-weight:600;box-shadow:0 2px 10px rgba(81,19,35,.2)}
+.nav button:hover:not(.on){background:rgba(255,255,255,.5)}
+.hero{margin-left:auto;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#822134,#511323);color:#fff;font-size:12.5px;box-shadow:0 8px 24px rgba(81,19,35,.3)}
+.stage{flex:1;position:relative;border-radius:32px 32px 0 0;overflow:hidden;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);border-bottom:0;backdrop-filter:blur(8px)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;pointer-events:none;transition:opacity .45s,filter .45s;filter:blur(8px)}
+iframe.on{opacity:1;pointer-events:auto;filter:none}
+.splash{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#822134,#511323);color:#fff;font-size:34px;font-weight:600;letter-spacing:-.02em;transition:opacity .7s .5s;}
+.splash i{font-family:Georgia,serif;font-weight:400;margin-left:8px}.splash.h{opacity:0;pointer-events:none}
+@media(max-width:700px){html,body{height:auto;overflow:auto}.wrap{height:auto;min-height:100%;padding:10px 10px 0}.hero{margin-left:0}.stage{flex:none;overflow:visible;border-radius:24px 24px 0 0;min-height:200px}iframe{position:relative;inset:auto;display:none;width:100%;height:600px}iframe.on{display:block}}</style></head><body><div class=bg></div>
+<div class=splash id=sp>Тракинг<i>Аспазия</i></div>
+<div class=wrap><div class=top><div class=logo>Тракинг <i>Аспазия</i></div>
+<div class=nav id=nav></div><button id=rf title="Обнови" style="border:0;border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;background:rgba(255,255,255,.55);color:#822134">↻</button><div class=hero>РМП Югозапад · € без ДДС</div></div>
+<div class=stage id=st></div></div>
+<script>
+const T=[['sup','Тракинг','sup.html'],['dni','По дни','dni.html'],['lkk','ЛКК','lkk-lite.html']];
+const nav=document.getElementById('nav'),st=document.getElementById('st');
+T.forEach(([k,n,u])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;nav.appendChild(b);const f=document.createElement('iframe');f.dataset.k=k;f.dataset.u=u;st.appendChild(f)});
+function go(k){let sel=T.some(t=>t[0]===k)?k:'sup';try{localStorage.setItem('trk-tab',sel)}catch(e){}
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===sel));
+ st.querySelectorAll('iframe').forEach(f=>{if(f.dataset.k===sel&&!f.src)f.src=f.dataset.u+'?v='+Date.now();f.classList.toggle('on',f.dataset.k===sel)})}
+addEventListener('message',function(e){if(!e.data||!e.data.trkH||innerWidth>700)return;document.querySelectorAll('iframe').forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.trkH+'px'})});
+document.getElementById('rf').onclick=function(){var u=location.pathname+'?r='+Date.now();location.replace(u)};
+nav.onclick=e=>{if(e.target.dataset.k)go(e.target.dataset.k)};
+let s='sup';try{s=localStorage.getItem('trk-tab')||'sup'}catch(e){}
+go(s);setTimeout(()=>document.getElementById('sp').classList.add('h'),900);
+</script></body></html>
