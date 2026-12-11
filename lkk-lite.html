@@ -14,7 +14,16 @@ select,input,textarea{font:inherit;background:var(--card);color:var(--ink);borde
 svg text{fill:var(--mut);font-size:11px}.leg span{margin-right:14px;font-size:12px}.leg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
 details.sec{margin:12px 0;border-radius:18px;background:rgba(255,255,255,.45);border:1px solid rgba(130,33,52,.12);padding:0 16px}details.sec>summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;font-size:15px}details.sec>summary::after{content:' ▾';color:#822134}details.sec[open]>summary::after{content:' ▴'}details.sec[open]{padding-bottom:6px}
 #fbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}#fbar select{max-width:260px}tr.pick{cursor:pointer}tr.pick:hover td{background:rgba(0,0,0,.04)}tr.pick.pk td{background:var(--a25,#fde7cf);font-weight:600}tr.dim td{opacity:.45}
-</style></head><body>
+</style><script id=names>(function(){var P=[
+['Йорданка','Крумова','Георгиева','SR'],['Йорданка',0,'Митева','SV'],['Ивалина','Емилова','Бъчварова','SV'],['Николай','Веселинов','Борисов','SV'],
+['Елизабет','Веселинова','Александрова','SR'],['Недялка','Стефанова','Дачева','SR'],['Евгени','Димитров','Димитров','SR'],['Петър','Венелинов','Петров','SR'],
+['Юли[яа]н','Минчев','Матеев','SR','Юлиян'],['Нели','Ненова','Христова-Маркова','SR'],['Антоанета','Силвестерова','Стоилова','SR'],['Николай','Янков','Коколичев','РМП'],
+['Красимира','Методиева','Петрова',''],['Тихомир','Емков','Ангелов',''],['Елхан','Тефиков','Сариев',''],['Димитър','Йорданов','Димитров',''],['Йоана','Анатолиева','Алексиева',''],['Евгени',0,'Доровски','']
+].map(function(p){return[new RegExp('(?:СВ\\s+)?'+p[0]+(p[1]?'(?:\\s+'+p[1]+')?':'')+'\\s+'+p[2],'g'),p[3]?(p[4]||p[0])+' '+p[3]:p[0]]});
+function fix(n){if(n.nodeType===3){var s=n.nodeValue,t=s;P.forEach(function(r){t=t.replace(r[0],r[1])});t=t.replace(/(^|[^А-Яа-я])СВ(?![А-Яа-я])/g,'$1SV').replace(/(^|[^А-Яа-я])СР(?![А-Яа-я])/g,'$1SR');if(t!==s)n.nodeValue=t}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){for(var c=n.firstChild;c;c=c.nextSibling)fix(c)}}
+new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')fix(x.target);else x.addedNodes.forEach(fix)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();</script>
+</head><body>
 <header><h1>Локални ключови клиенти · Югозапад</h1><div class="mut" id="sub"></div><nav id="nav"></nav><div id="fbar"></div></header><main id="main">Зареждане…</main>
 <script>
 const TABS=[['pregled','Преглед'],['dnevno','Дневно']];
