@@ -50,7 +50,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
  const zoneIdx={};F.zr.forEach((s,i)=>{zoneIdx[s.split('¦')[0]]=i});const NZ=F.zr.length;
  const sumZ=new Array(NZ).fill(0),hlZ=new Array(NZ).fill(0),clZ=F.zr.map(()=>new Set()),zp=F.zr.map(()=>({})),obU=new Map();
  const alG=new Set(F.pg.map((n,i)=>n.indexOf('2.1.2.401')===0?i:-1).filter(i=>i>=0)),alZ=F.zr.map(()=>({o:new Map(),u:0,v:0}));
- F.v.forEach((v,i)=>{const z=F.z[i];sumZ[z]+=v;hlZ[z]+=(+F.hl[i]||0);const k=z+'|'+F.ob[i];obU.set(k,(obU.get(k)||0)+F.u[i]);zp[z][F.p[i]]=(zp[z][F.p[i]]||0)+v;if(alG.has(F.g[i])){const a=alZ[z];a.o.set(F.ob[i],(a.o.get(F.ob[i])||0)+F.u[i]);a.u+=F.u[i];a.v+=v}});
+ F.v.forEach((v,i)=>{const z=zoneIdx[F.zr[F.z[i]].split('¦')[0]];sumZ[z]+=v;hlZ[z]+=(+F.hl[i]||0);const k=z+'|'+F.ob[i];obU.set(k,(obU.get(k)||0)+F.u[i]);zp[z][F.p[i]]=(zp[z][F.p[i]]||0)+v;if(alG.has(F.g[i])){const a=alZ[z];a.o.set(F.ob[i],(a.o.get(F.ob[i])||0)+F.u[i]);a.u+=F.u[i];a.v+=v}});
  obU.forEach((q,k)=>{if(q>0){const [z,o]=k.split('|');clZ[+z].add(o)}});
 const FN=(D.months['2026-11']||{}).facts,alN=F.zr.map(()=>({o:new Map(),u:0,v:0}));
 if(FN){const zi=FN.zr.map(s=>zoneIdx[s.split('¦')[0]]),ag2=new Set(FN.pg.map((n,i)=>n.indexOf('2.1.2.401')===0?i:-1).filter(i=>i>=0));FN.v.forEach((v,i)=>{if(!ag2.has(FN.g[i]))return;const z=zi[FN.z[i]];if(z===undefined)return;const a=alN[z];a.o.set(FN.ob[i],(a.o.get(FN.ob[i])||0)+FN.u[i]);a.u+=FN.u[i];a.v+=v})}
