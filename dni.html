@@ -50,10 +50,10 @@ function build(j){
  const agg={};reps.forEach(r=>agg[r.id]=f.days.map(()=>[0,0,0,0,0,0]));
  for(let i=0;i<f.day.length;i++){const id=zm[zn[f.z[i]]];if(!id)continue;const a=agg[id][f.day[i]],v=f.v[i],c=gc[f.g[i]];
   if(c==='aloe'){a[3]+=v;a[4]+=f.u[i];a[0]+=v}else a[c==='still'?0:c==='carb'?1:2]+=v;a[5]+=v}
- D={days:f.days,work,reps,agg};R=reps.filter(r=>r.id!=='PL');PL=reps.find(r=>r.id==='PL');svs=[...new Set(R.map(r=>r.sv))];
+ D={days:f.days,work,reps,agg,last:M.meta.last_day};R=reps.filter(r=>r.id!=='PL');PL=reps.find(r=>r.id==='PL');svs=[...new Set(R.map(r=>r.sv))];
 }
 function vals(id){const rows=D.agg[id];const s=[0,0,0,0,0,0];for(let k=mode==1?sel:0;k<=sel;k++)rows[k].forEach((x,i)=>s[i]+=x);return s}
-const nd=()=>mode==1?1:sel+1;
+const nd=()=>mode==1?1:Math.min(sel+1,D.days.filter(d=>d<=D.last).length);
 function cell(v,t){if(!t)return `<span class="v">${F(v)}</span><span class="p n">—</span>`;
  const dt=t/D.work*nd(),p=v/dt*100,c=p>=100?'g':p>=70?'a':'r';
  return `<span class="v">${F(v)}</span><span class="p ${c}">${p.toFixed(0)}% от ${F(dt)}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`}
@@ -65,7 +65,7 @@ function render(){
  const dd=document.getElementById('days');dd.innerHTML='';
  D.days.forEach((d,k)=>{let tot=0;R.forEach(r=>tot+=D.agg[r.id][k][5]);const T=R.reduce((a,r)=>a+r.t[0],0)/D.work,p=tot/T*100;
   const b=document.createElement('button');b.className='dc'+(k==sel?' on':'');const dt=new Date(d+'T12:00:00');
-  b.innerHTML=`<small>${wd[dt.getDay()]} ${d.slice(8)}.${d.slice(5,7)}</small><b>${F(tot)}</b><small>${p.toFixed(0)}%</small>`;b.onclick=()=>{sel=k;render()};dd.appendChild(b)});
+  b.innerHTML=`<small>${wd[dt.getDay()]} ${d.slice(8)}.${d.slice(5,7)}</small><b>${F(tot)}</b><small>${d>D.last?'непълен':p.toFixed(0)+'%'}</small>`;b.onclick=()=>{sel=k;render()};dd.appendChild(b)});
  const rest=D.work-D.days.length;if(rest>0){const e=document.createElement('div');e.className='dc fut';e.innerHTML=`<small>остават</small><b>${rest}</b><small>работни дни</small>`;dd.appendChild(e)}
  document.getElementById('m1').className=mode==1?'on':'';document.getElementById('m2').className=mode==2?'on':'';
  const dl=D.days[sel];let h=`<tr><th>${mode==1?'Ден '+dl.slice(8)+'.'+dl.slice(5,7):'Натрупано 01–'+dl.slice(8)+'.'+dl.slice(5,7)}</th><th>Общо</th><th>Негазирано</th><th>Газирано</th><th>Вода (с чай)</th><th>Алое</th></tr>`;
@@ -77,6 +77,6 @@ function render(){
  document.getElementById('tb').innerHTML=h;
  document.querySelectorAll('.pl').forEach(x=>x.onclick=()=>{open[x.dataset.sv]=!open[x.dataset.sv];render()})}
 document.getElementById('m1').onclick=()=>{mode=1;render()};document.getElementById('m2').onclick=()=>{mode=2;render()};
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{build(j);sel=D.days.length-1;render();
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{build(j);sel=Math.max(0,D.days.filter(d=>d<=D.last).length-1);render();
  const s=()=>setTimeout(()=>{try{parent.postMessage({trkH:Math.ceil(document.body.getBoundingClientRect().height)+12},"*")}catch(e){}},60);try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}s()}).catch(e=>{document.getElementById('tb').innerHTML='<tr><td>Грешка при зареждане на данните</td></tr>'});
 </script></body></html>
