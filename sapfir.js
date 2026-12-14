@@ -1,0 +1,38 @@
+(function(){
+ if(window.__sapfir)return;window.__sapfir=1;
+ const f0=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ').replace('-','−'),eur=v=>f0(v)+' €',f1=v=>v.toFixed(1).replace('.',','),pc=v=>f1(v)+'%',NA='—';
+ const EXTRA=[['ТЗ Пловдив 1','ТЗ ПЛОВДИВ 1'],['София РМП','СОФИЯ РМП'],['ТЗ Благоевград','ТЗ БЛАГОЕВГРАД'],['ТЗ Гоце Делчев','ТЗ ГОЦЕ ДЕЛЧЕВ']];
+ const load=fetch('data.json',{cache:'no-store'}).then(r=>r.json());
+ const ready=new Promise(ok=>{let n=0;(function w(){if(document.getElementById('t2'))ok();else if(n++<300)setTimeout(w,100)})()});
+ Promise.all([load,ready]).then(([D])=>{
+  const M=D.months[D.current],me=M.meta,done=me.workdays.filter(d=>d<=me.last_day).length;
+  const pm=Object.keys(D.months).filter(k=>k<D.current).sort().pop(),P=pm?D.months[pm]:null;
+  const pdays=P?[...P.facts.days].sort():[],cut=pdays[Math.min(done,pdays.length)-1];
+  const zn=(F,i)=>F.zr[F.z[i]].split('¦')[0].replace(/\s+/g,' ').trim();
+  const sap=F=>{const a=[];for(let i=0;i<F.v.length;i++){const n=F.pr[F.p[i]];if(n.indexOf('Сапфир')>=0)a.push({z:zn(F,i),s:/^0\.4 /.test(n)?'a':/^1\.0 /.test(n)?'b':'x',v:F.v[i],u:F.u[i],hl:+F.hl[i]||0,ob:F.ob[i],d:F.days[F.day[i]]})}return a};
+  const cur=sap(M.facts),prev=P?sap(P.facts):[];
+  const Y=M.lyd,ly={};if(Y)Object.entries(Y.z).forEach(([z,a])=>a.forEach(([d,pi,e])=>{if(Y.prods[pi].indexOf('Сапфир')>=0&&d<done){const k=z.replace(/\s+/g,' ').trim();ly[k]=(ly[k]||0)+e}}));
+  const agg=zs=>{const S=new Set(zs),r={v:0,a:0,b:0,hl:0,free:0,pv:0,pf:0,ly:null},ob=new Map();
+   cur.forEach(x=>{if(!S.has(x.z))return;r.v+=x.v;r.hl+=x.hl;if(x.s==='a')r.a+=x.u;if(x.s==='b')r.b+=x.u;if(x.u>0&&Math.abs(x.v)<0.005)r.free+=x.u;ob.set(x.ob,(ob.get(x.ob)||0)+x.u)});
+   prev.forEach(x=>{if(!S.has(x.z))return;r.pf+=x.v;if(x.d<=cut)r.pv+=x.v});
+   zs.forEach(z=>{if(z in ly)r.ly=(r.ly||0)+ly[z]});
+   r.ob=[...ob.values()].filter(q=>q>0).length;return r};
+  const nz=s=>s.replace(/\s+/g,' ').trim(),plan=M.plan.map(p=>({n:p.rep,sv:p.supervisor,z:p.erp_zones.split('|').map(nz),id:p.erp_zones.split('|').map(x=>(x.match(/^СОФИЯ\s+(\d+)/)||[])[1]).filter(Boolean).join(' + ')}));
+  const svs=[...new Set(plan.map(p=>p.sv))],team=plan.flatMap(p=>p.z),all=team.concat(EXTRA.map(e=>e[1]));
+  const d=(a,b)=>{if(!(b>0))return NA;const v=(a/b-1)*100;return '<span style="color:'+(v>=0?'#1f7a4d':'#b3261e')+'">'+(v>=0?'+':'')+pc(v)+'</span>'};
+  const row=(n,A,cls)=>'<tr class="'+cls+'"><td>'+n+'</td><td>'+f0(A.ob)+'</td><td>'+f0(A.a)+'</td><td>'+f0(A.b)+'</td><td>'+f0(A.free)+'</td><td>'+f1(A.hl)+' хл</td><td>'+eur(A.v)+'</td><td>'+(A.pv?eur(A.pv):NA)+'</td><td>'+d(A.v,A.pv)+'</td><td>'+(A.pf?eur(A.pf):NA)+'</td><td>'+(A.ly===null?NA:eur(A.ly))+'</td></tr>';
+  const ALL=agg(all),TEAM=agg(team);
+  const dm=s=>s.slice(8)+'.'+s.slice(5,7);
+  const tile=(l,v,s)=>'<div class=k><small>'+l+'</small><b>'+v+'</b><small>'+s+'</small></div>';
+  let h='<div class=alh><h2>Сапфир — от началото на декември</h2></div><div class=sub>Сапфир трапезна вода 0,4 л и 1,0 л. Изминали '+done+' р.д.; включват се всички документи в справката. Обект = клиент + адрес. „На 0 €“ са бутилките без стойност. Сравнението е с първите '+done+' р.д. на ноември'+(cut?' (до '+dm(cut)+')':'')+'.</div>';
+  h+='<div class=row style="margin:0 12px 14px">'+tile('Оборот, всички канали',eur(ALL.v),'ноември, същи р.д.: '+eur(ALL.pv))+tile('Бутилки',f0(ALL.a+ALL.b),'0,4 л: '+f0(ALL.a)+' · 1,0 л: '+f0(ALL.b))+tile('Обекти със Сапфир',f0(ALL.ob),'в SV екипите: '+f0(TEAM.ob))+tile('Дял на София РМП',ALL.v?pc(agg(['СОФИЯ РМП']).v/ALL.v*100):NA,'от оборота на Сапфир')+'</div>';
+  h+='<table id=tsf><tr><th>Супервайзор / Зона · ТП</th><th>Обекти</th><th>Бут. 0,4 л</th><th>Бут. 1,0 л</th><th>от тях на 0 €</th><th>Обем</th><th>Оборот</th><th>Ноември, същи р.д.</th><th>Δ%</th><th>Ноември, целия</th><th>Декември 2025, същи р.д.</th></tr>';
+  svs.forEach((sv,i)=>{const a=plan.filter(p=>p.sv===sv);h+=row('<button type=button class=tg data-sf='+i+' aria-expanded=false>+</button><b>'+sv+'</b>',agg(a.flatMap(p=>p.z)),'t sv');a.forEach(p=>h+=row('<span class=zn>София '+p.id+'</span>'+p.n,agg(p.z),'rp sf'+i))});
+  h+=row('Общо SV екип',TEAM,'t');
+  EXTRA.forEach(([n,z])=>h+=row('<b>'+n+'</b>',agg([z]),''));
+  h+=row('Общо всички канали',ALL,'t')+'</table>';
+  const c=document.createElement('div');c.className='card';c.id='sapfir';c.innerHTML=h;
+  const al=document.getElementById('t2').closest('.card'),chart=al.nextElementSibling;(chart||al).after(c);
+  c.querySelectorAll('[data-sf]').forEach(b=>b.addEventListener('click',()=>{const o=b.textContent==='+';b.textContent=o?'−':'+';b.setAttribute('aria-expanded',o);c.querySelectorAll('tr.sf'+b.dataset.sf).forEach(r=>r.classList.toggle('o',o))}));
+ });
+})();
