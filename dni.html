@@ -18,6 +18,8 @@ tr.t td{font-weight:700;border-top:2px solid rgba(130,33,52,.3)}tr.t td:first-ch
 .v{font-weight:600}.p{display:block;font-size:11.5px;font-weight:600}.g{color:#2f7a4a}.a{color:#a85a10}.r{color:#a3182b}.n{color:#7a565e}
 .bar{display:block;height:5px;border-radius:3px;background:rgba(130,33,52,.12);margin-top:3px;min-width:84px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#822134,#a33a4e)}
 .al{background:rgba(201,121,138,.10)}.al small{display:block;font-size:11.5px;color:#7a565e}
+#tb tr[data-t]{cursor:pointer}#tb tr[data-t]:hover td{background:rgba(130,33,52,.09)}#tb tr.sel td{background:rgba(130,33,52,.18)!important}#tb tr.sel td:first-child{background:#e6c3cb!important;box-shadow:inset 4px 0 0 #822134,2px 0 4px -2px rgba(81,19,35,.18)}
+.fl{margin:2px 0 10px;font-size:12.5px;color:#7a565e}.fl b{color:#822134}.fl a{color:#822134;font-weight:600;cursor:pointer;text-decoration:underline;margin-left:6px}
 .lg{font-size:12px;color:#7a565e;margin-top:8px}.note{font-size:12px;color:#7a565e;margin-top:6px}
 </style><script id=names>(function(){var P=[
 ['Йорданка','Крумова','Георгиева','SR'],['Йорданка',0,'Митева','SV'],['Ивалина','Емилова','Бъчварова','SV'],['Николай','Веселинов','Борисов','SV'],
@@ -29,7 +31,8 @@ function fix(n){if(n.nodeType===3){var s=n.nodeValue,t=s;P.forEach(function(r){t
 new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')fix(x.target);else x.addedNodes.forEach(fix)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();</script>
 </head><body>
-<div class="card"><h2>Изпълнение по дни</h2><p class="sub">Избери ден: виждаш всеки екип и търговец по трите категории и Алое. Цел за ден = месечната цел ÷ 21 работни дни. Натисни „+“ до супервайзор, за да се отворят търговците му.</p>
+<div class="card"><h2>Изпълнение по дни</h2><p class="sub">Избери ден: виждаш всеки екип и търговец по трите категории и Алое. Цел за ден = месечната цел ÷ 21 работни дни. Натисни „+“ до супервайзор, за да се отворят търговците му. Натисни върху ред (СВ или търговец), за да покажат плочките с дните изпълнението само за него; втори клик го сваля.</p>
+<div class="fl" id="fl"></div>
 <div class="days" id="days"></div>
 <div><span class="mode"><button id="m1" class="on">Само този ден</button><button id="m2">Натрупано до този ден</button></span></div></div>
 <div class="card"><table id="tb"></table>
@@ -40,7 +43,7 @@ const F=n=>Math.round(n).toLocaleString('bg-BG').replace(/\u00a0/g,' ');
 const wd=['нд','пн','вт','ср','чт','пт','сб'];
 const catOf=g=>{const c=g.split(':')[0];if(c==='2.1.2.401')return'aloe';if(c==='2.1.4.3'||c==='2.1.4.4')return'carb';if(c.startsWith('2.1.1')||c.startsWith('2.2'))return'carb';if(c.startsWith('2.1.2'))return'still';return'water'};
 const nz=s=>s.replace(/\s+/g,' ').trim();
-let D,sel,mode=1,open={},R,PL,svs;
+let D,sel,mode=1,open={},R,PL,svs,flt=null;
 function build(j){
  const M=j.months[j.current],f=M.facts,nd=f.days.length,work=M.meta.workdays.length;
  const gc=f.pg.map(catOf),zn=f.zr.map(x=>nz(x.split('¦')[0]));
@@ -57,25 +60,30 @@ const nd=()=>mode==1?1:Math.min(sel+1,D.days.filter(d=>d<=D.last).length);
 function cell(v,t){if(!t)return `<span class="v">${F(v)}</span><span class="p n">—</span>`;
  const dt=t/D.work*nd(),p=v/dt*100,c=p>=100?'g':p>=70?'a':'r';
  return `<span class="v">${F(v)}</span><span class="p ${c}">${p.toFixed(0)}% от ${F(dt)}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`}
-function rowHTML(name,s,t,cls,pre){
+function rowHTML(name,s,t,cls,pre,ty,key){
  const al=`<td class="al"><span class="v">${F(s[3])}</span><small>${(s[4]/6).toFixed(0)} стека · ${F(s[4])} бут.</small></td>`;
- return `<tr class="${cls}"><td>${pre||''}${name}</td><td>${cell(s[5],t[0])}</td><td>${cell(s[0],t[1])}</td><td>${cell(s[1],t[2])}</td><td>${cell(s[2],t[3])}</td>${al}</tr>`}
+ const on=ty&&(ty==='all'?!flt:flt&&flt.t===ty&&flt.k===key);
+ return `<tr class="${cls}${on&&ty!=='all'?' sel':''}"${ty?` data-t="${ty}" data-k="${key}"`:''}><td>${pre||''}${name}</td><td>${cell(s[5],t[0])}</td><td>${cell(s[0],t[1])}</td><td>${cell(s[1],t[2])}</td><td>${cell(s[2],t[3])}</td>${al}</tr>`}
 function sum(list){const s=[0,0,0,0,0,0],t=[0,0,0,0];list.forEach(r=>{vals(r.id).forEach((x,i)=>s[i]+=x);r.t.forEach((x,i)=>t[i]+=x)});return[s,t]}
 function render(){
  const dd=document.getElementById('days');dd.innerHTML='';
- D.days.forEach((d,k)=>{let tot=0;R.forEach(r=>tot+=D.agg[r.id][k][5]);const T=R.reduce((a,r)=>a+r.t[0],0)/D.work,p=tot/T*100;
+ const FL=flt?(flt.t==='sv'?R.filter(r=>r.sv==flt.k):D.reps.filter(r=>r.id==flt.k)):R,TD=FL.reduce((a,r)=>a+r.t[0],0)/D.work;
+ const fe=document.getElementById('fl');fe.innerHTML=flt?`Плочките са за: <b>${flt.t==='sv'?'СВ '+flt.k:FL[0].name}</b> · дневна цел ${TD>0?F(TD)+' €':'няма'} <a id="fx">покажи Общо СВ екип</a>`:'Плочките са за: <b>Общо СВ екип (8 ТП)</b>. Избери ред от таблицата, за да ги филтрираш.';
+ const fx=document.getElementById('fx');if(fx)fx.onclick=()=>{flt=null;render()};
+ D.days.forEach((d,k)=>{let tot=0;FL.forEach(r=>tot+=D.agg[r.id][k][5]);const T=TD,p=T>0?tot/T*100:null;
   const b=document.createElement('button');b.className='dc'+(k==sel?' on':'');const dt=new Date(d+'T12:00:00');
-  b.innerHTML=`<small>${wd[dt.getDay()]} ${d.slice(8)}.${d.slice(5,7)}</small><b>${F(tot)}</b><small>${d>D.last?'непълен':p.toFixed(0)+'%'}</small>`;b.onclick=()=>{sel=k;render()};dd.appendChild(b)});
+  b.innerHTML=`<small>${wd[dt.getDay()]} ${d.slice(8)}.${d.slice(5,7)}</small><b>${F(tot)}</b><small>${d>D.last?'непълен':p===null?'—':p.toFixed(0)+'%'}</small>`;b.onclick=()=>{sel=k;render()};dd.appendChild(b)});
  const rest=D.work-D.days.length;if(rest>0){const e=document.createElement('div');e.className='dc fut';e.innerHTML=`<small>остават</small><b>${rest}</b><small>работни дни</small>`;dd.appendChild(e)}
  document.getElementById('m1').className=mode==1?'on':'';document.getElementById('m2').className=mode==2?'on':'';
  const dl=D.days[sel];let h=`<tr><th>${mode==1?'Ден '+dl.slice(8)+'.'+dl.slice(5,7):'Натрупано 01–'+dl.slice(8)+'.'+dl.slice(5,7)}</th><th>Общо</th><th>Негазирано</th><th>Газирано</th><th>Вода (с чай)</th><th>Алое</th></tr>`;
  svs.forEach(sv=>{const L=R.filter(r=>r.sv==sv),[s,t]=sum(L),o=open[sv];
-  h+=rowHTML(sv,s,t,'sv',`<span class="pl" data-sv="${sv}">${o?'−':'+'}</span>`);
-  if(o)L.forEach(r=>{h+=rowHTML(r.name,vals(r.id),r.t,'rp')})});
- const [s,t]=sum(R);h+=rowHTML('Общо СВ екип (8 ТП)',s,t,'t');
- h+=rowHTML('ТЗ Пловдив 1 (собствен обем, без цел)',vals('PL'),[0,0,0,0],'rp');
+  h+=rowHTML(sv,s,t,'sv',`<span class="pl" data-sv="${sv}">${o?'−':'+'}</span>`,'sv',sv);
+  if(o)L.forEach(r=>{h+=rowHTML(r.name,vals(r.id),r.t,'rp','','rp',r.id)})});
+ const [s,t]=sum(R);h+=rowHTML('Общо СВ екип (8 ТП)',s,t,'t','','all','all');
+ h+=rowHTML('ТЗ Пловдив 1 (собствен обем, без цел)',vals('PL'),[0,0,0,0],'rp','','rp','PL');
  document.getElementById('tb').innerHTML=h;
- document.querySelectorAll('.pl').forEach(x=>x.onclick=()=>{open[x.dataset.sv]=!open[x.dataset.sv];render()})}
+ document.querySelectorAll('.pl').forEach(x=>x.onclick=e=>{e.stopPropagation();open[x.dataset.sv]=!open[x.dataset.sv];render()});
+ document.querySelectorAll('#tb tr[data-t]').forEach(tr=>tr.onclick=()=>{const t=tr.dataset.t,k=tr.dataset.k;flt=(t==='all'||(flt&&flt.t===t&&flt.k===k))?null:{t,k};render()})}
 document.getElementById('m1').onclick=()=>{mode=1;render()};document.getElementById('m2').onclick=()=>{mode=2;render()};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{build(j);sel=Math.max(0,D.days.filter(d=>d<=D.last).length-1);render();
  const s=()=>setTimeout(()=>{try{parent.postMessage({trkH:Math.ceil(document.body.getBoundingClientRect().height)+12},"*")}catch(e){}},60);try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}s()}).catch(e=>{document.getElementById('tb').innerHTML='<tr><td>Грешка при зареждане на данните</td></tr>'});
