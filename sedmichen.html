@@ -1,0 +1,179 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Седмичен отчет SV</title>
+<link rel="stylesheet" href="glass.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:6px 10px 36px;font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a1218}
+#app{max-width:1100px;margin:0 auto}
+button{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.hd button.ar{flex:none;width:44px;height:44px;border:1px solid rgba(130,33,52,.3);background:rgba(255,255,255,.6);border-radius:50%;font-size:22px;line-height:1;color:#822134;cursor:pointer}
+.hd button.ar:disabled{opacity:.3;cursor:default}
+.hd select{flex:1;min-width:0;height:44px;border:1px solid rgba(130,33,52,.3);background:rgba(255,255,255,.75);padding:0 16px;font:600 16px Inter,system-ui,sans-serif;color:#2a1218;text-align:center;text-align-last:center}
+.pill{display:inline-block;margin:0 0 10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);font-size:12.5px;color:#6d4a52}
+.pill b{color:#2a1218}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:#7a565e;min-height:34px}
+.chip{border:1px solid #822134;background:#822134;color:#fff;border-radius:999px;padding:7px 13px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.chip.all{background:rgba(255,255,255,.75);color:#822134}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{padding:14px 16px}
+.tile:last-child{grid-column:1/-1}
+.tile small{display:block;font-size:12px;color:#7a565e}
+.tile b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin:2px 0 4px}
+.tile em{display:block;font-style:normal;font-size:11.5px;color:#7a565e;line-height:1.35}
+.up{color:#2f7a4a;font-weight:600}.dn{color:#a3182b;font-weight:600}.na{color:#a89096}
+.card{padding:16px 16px 12px;margin-bottom:12px;transition:opacity .2s,box-shadow .2s}
+.card.dim{opacity:.45}
+.card.on{box-shadow:0 0 0 2px rgba(130,33,52,.55),0 8px 28px rgba(81,19,35,.12)}
+.sv{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sv h2{margin:0;font-size:17px;font-weight:600}
+.nm{border:0;background:none;padding:6px 0;margin:0;font:inherit;font-weight:600;color:#2a1218;cursor:pointer;text-align:left;border-bottom:1px dotted rgba(130,33,52,.45)}
+.sv h2 .nm{font-size:17px}
+.sv .t{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.sub{font-size:12px;color:#7a565e;margin:2px 0 8px}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;height:112px;margin:4px 0 10px}
+.bars>*{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10.5px;color:#7a565e;border:0;background:none;padding:0;transition:opacity .2s}
+.bars button{cursor:pointer;border-radius:10px}
+.bars button:active{background:rgba(130,33,52,.08)}
+.bars i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:#822134;min-height:2px}
+.bars i.z{background:rgba(130,33,52,.18)}
+.bars span{margin-bottom:2px;white-space:nowrap}
+.bars small{font-size:11px;margin-top:4px;line-height:1.2}
+.bars .on small{color:#2a1218;font-weight:700}
+.bars .on i{background:#511323;box-shadow:0 0 0 2px rgba(130,33,52,.35)}
+.bars .off{opacity:.35}
+.rep{padding:9px 8px;margin:0 -8px;border-top:1px solid rgba(130,33,52,.12);border-radius:10px;transition:opacity .2s,background .2s}
+.rep.on{background:rgba(130,33,52,.08)}
+.rep.off{opacity:.45}
+.rep .l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rep .m{font-size:12px;color:#7a565e;margin-top:1px}
+.bar{height:6px;border-radius:4px;background:rgba(130,33,52,.12);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#822134;border-radius:4px}
+.grid3{display:grid;grid-template-columns:1fr;gap:12px}
+details{margin:6px 0 10px;font-size:13px}
+details summary{cursor:pointer;color:#822134;font-weight:600;padding:8px 0}
+details ul{margin:4px 0 0;padding-left:18px}details li{margin:4px 0;color:#4a2a31}
+.note{font-size:11.5px;color:#7a565e;margin-top:6px;line-height:1.45}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(5,1fr)}.tile:last-child{grid-column:auto}.grid3{grid-template-columns:repeat(3,1fr);align-items:start}.tile b{font-size:28px}}
+</style></head><body><div id="app">Зареждане…</div>
+<script>
+const DAYS=['Пон','Вт','Ср','Чт','Пт'];
+// Търговци по зони в ERP (кодът преди ¦). Данните се четат директно от data.json — същият източник като „Тракинг“.
+const TEAM=[
+ {sv:'Ивалина SV',reps:[['София 2 free','СОФИЯ 2'],['Петър SR','СОФИЯ 4']]},
+ {sv:'Йорданка SV',reps:[['Елизабет SR','СОФИЯ 1'],['Евгени SR','СОФИЯ 3']]},
+ {sv:'Николай SV',reps:[['Юлиян SR','СОФИЯ 5'],['Йорданка SR','СОФИЯ 7'],['Нели SR','СОФИЯ 8'],['Антоанета SR','СОФИЯ 9 ТЗ ПЕРНИК']]}];
+const ZONES=new Set(TEAM.flatMap(t=>t.reps.map(r=>r[1])));
+const REPZ={},REPSV={};TEAM.forEach(t=>t.reps.forEach(r=>{REPZ[r[0]]=r[1];REPSV[r[0]]=t.sv}));
+const g=(n,d=0)=>{const [i,f]=Math.abs(n).toFixed(d).split('.');return(n<0?'−':'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f?','+f:'')};
+const eur=v=>g(Math.round(v))+' €';
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(Date.UTC(a,b-1,c))};
+const iso=d=>d.toISOString().slice(0,10);
+const monday=s=>{const d=pd(s);const w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w);return iso(d)};
+const shift=(s,n)=>{const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const z2=n=>String(n).padStart(2,'0');
+const lbl=w=>{const a=pd(w),b=pd(shift(w,4));return z2(a.getUTCDate())+(a.getUTCMonth()!==b.getUTCMonth()?'.'+z2(a.getUTCMonth()+1):'')+'–'+z2(b.getUTCDate())+'.'+z2(b.getUTCMonth()+1)};
+const dm=s=>{const d=pd(s);return z2(d.getUTCDate())+'.'+z2(d.getUTCMonth()+1)};
+const dn=s=>DAYS[(pd(s).getUTCDay()+6)%7]+' '+dm(s);
+// филтър: SV, търговец, ден (всичко се комбинира)
+const F={sv:null,rep:null,day:null};
+
+Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>r.json()),fetch('newobj.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([D,NW])=>{
+ // ---- агрегиране: зона → дата → {t, docs, objs}
+ const agg={},wd={};
+ for(const [mk,M] of Object.entries(D.months)){
+  const f=M.facts,last=M.meta.last_day;
+  M.meta.workdays.forEach((d,k)=>{wd[d]={mk,k,has:d<=last}});
+  const zc=f.zr.map(s=>s.split('¦')[0]);
+  for(let i=0;i<f.day.length;i++){
+   const z=zc[f.z[i]];if(!ZONES.has(z))continue;const d=f.days[f.day[i]];
+   const a=((agg[z]=agg[z]||{})[d]=agg[z][d]||{t:0,docs:new Set(),objs:new Set()});
+   a.t+=f.v[i];a.docs.add(f.dc[i]);a.objs.add(mk+':'+f.ob[i]);
+  }
+ }
+ const weeks={};for(const d of Object.keys(wd).sort()){(weeks[monday(d)]=weeks[monday(d)]||[]).push(d)}
+ const keys=Object.keys(weeks).filter(w=>weeks[w].some(d=>wd[d].has)).sort();
+ let WK=keys[keys.length-1];
+ function stat(zones,days){
+  let t=0,o=0;const objs=new Set();const byDay={};
+  for(const d of days){let dt=0;for(const z of zones){const a=agg[z]&&agg[z][d];if(!a)continue;dt+=a.t;o+=a.docs.size;a.objs.forEach(x=>objs.add(x))}byDay[d]=dt;t+=dt}
+  return{t,o,ob:objs.size,byDay};
+ }
+ function ly(days,zones){
+  let s=0;for(const d of days){const w=wd[d],L=D.months[w.mk].lyd;if(!L)return null;
+   for(const z of zones){(L.z[z]||[]).forEach(r=>{if(r[0]===w.k)s+=r[2]})}}
+  return s;
+ }
+ const chip=(cur,prev)=>{if(!prev)return'<span class=na>няма сравнение</span>';const p=(cur-prev)/prev*100;if(Math.abs(p)<0.5)return'<span class=na>≈ 0%</span>';return'<span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲ ':'▼ ')+g(Math.abs(p),0)+'%</span>'};
+ // нови обекти/клиенти = първа покупка в годината (newobj.json: ден → зона → [обекти, клиенти])
+ function nw(zones,a,b){let o=0,c=0;if(!NW)return null;for(const d of Object.keys(NW.d)){if(d<a||d>b)continue;for(const z of zones){const v=NW.d[d][z];if(v){o+=v[0];c+=v[1]}}}return{o,c}}
+ function draw(){
+  const wdays=weeks[WK].slice().sort(),have=wdays.filter(d=>wd[d].has),N=have.length;
+  if(F.day&&!have.includes(F.day))F.day=null;
+  const pk=shift(WK,-7),pdays=(weeks[pk]||[]).slice().sort().slice(0,N);
+  const zonesOf=t=>t.reps.map(r=>r[1]),allZ=[...ZONES];
+  const days=F.day?[F.day]:have;
+  const pd1=F.day?(wd[shift(F.day,-7)]&&wd[shift(F.day,-7)].has?[shift(F.day,-7)]:null):(pdays.length===N&&N>0?pdays:null);
+  const prevOf=zs=>pd1?stat(zs,pd1):null;
+  const months=new Set(days.map(d=>wd[d].mk)),approx=months.size>1;
+  const zones=F.rep?[REPZ[F.rep]]:F.sv?zonesOf(TEAM.find(t=>t.sv===F.sv)):allZ;
+  const scope=F.rep||F.sv||'Общо SV екип (8 ТП)';
+  const T=stat(zones,days),P=prevOf(zones),LY=ly(days,zones);
+  const cmp=F.day?'спрямо същия ден преди седмица':'спрямо предх. седмица';
+  const idx=keys.indexOf(WK);
+  const lastD=days[days.length-1],firstD=days[0],ms=lastD.slice(0,8)+'01';
+  const NM=nw(zones,ms,lastD),NWK=nw(zones,firstD,lastD);
+  let h='<div class=hd><button class=ar id=pv '+(idx===0?'disabled':'')+' aria-label="Предишна седмица">‹</button><select id=sel>'+keys.map((w,i)=>'<option value="'+w+'"'+(w===WK?' selected':'')+'>'+lbl(w)+(i===keys.length-1?' · текуща':'')+'</option>').join('')+'</select><button class=ar id=nx '+(idx===keys.length-1?'disabled':'')+' aria-label="Следваща седмица">›</button></div>';
+  h+='<div class=pill>ERP до <b>'+dm(have[have.length-1])+'</b> · <b>'+N+' от '+wdays.length+'</b> р.д.</div>';
+  const chips=[];if(F.sv)chips.push(['sv',F.sv]);if(F.rep)chips.push(['rep',F.rep]);if(F.day)chips.push(['day',dn(F.day)]);
+  h+='<div class=fb>'+(chips.length?'<span>Филтър:</span>'+chips.map(c=>'<button class=chip data-a=x data-v="'+c[0]+'">'+c[1]+' ×</button>').join('')+'<button class="chip all" data-a=x data-v=all>Всички</button>':'<span>Натисни име или стълбче, за да филтрираш.</span>')+'</div>';
+  const avg=T.o?T.t/T.o:null;
+  h+='<div class=tiles>'
+   +'<div class="card tile" data-t=turnover><small>Оборот · '+scope+'</small><b class=num>'+eur(T.t)+'</b><em>'+(P?chip(T.t,P.t)+' '+cmp:'<span class=na>няма сравнение</span>')+'<br>LY: '+(LY?eur(LY)+' · '+chip(T.t,LY):'<span class=na>—</span>')+'</em></div>'
+   +'<div class="card tile" data-t=orders><small>Заявки</small><b class=num>'+g(T.o)+'</b><em>'+(P?chip(T.o,P.o)+' '+cmp:'<span class=na>няма сравнение</span>')+'<br>документи в ERP</em></div>'
+   +'<div class="card tile" data-t=objs><small>Активни обекти</small><b class=num>'+(approx?'≈ ':'')+g(T.ob)+'</b><em>обекти с продажба '+(F.day?'през деня':'през седмицата')+(approx?'<br>≈ седмицата е през два месеца':'')+'</em></div>'
+   +'<div class="card tile" data-t=avg><small>€ на заявка</small><b class=num>'+(avg==null?'—':g(avg,2)+' €')+'</b><em>'+(P&&P.o?chip(avg,P.t/P.o)+' '+cmp:'<span class=na>няма сравнение</span>')+'</em></div>'
+   +'<div class="card tile" data-t=newobj><small>Нови обекти · месец</small><b class=num>'+(NM?g(NM.o):'—')+'</b><em>'+(NM?'първа покупка в годината, от '+dm(ms)+' до '+dm(lastD)+'<br>'+(F.day?'':'седмицата: '+g(NWK.o)+' · ')+'нови клиенти: '+g(NM.c):'<span class=na>няма данни</span>')+'</em></div></div>';
+  h+='<div class=grid3>';
+  for(const t of TEAM){
+   const zs=zonesOf(t),S=stat(zs,days),SP=prevOf(zs);
+   const repSel=F.rep&&REPSV[F.rep]===t.sv?F.rep:null;
+   const Sb=stat(repSel?[REPZ[repSel]]:zs,have),mxb=Math.max(1,...have.map(d=>Sb.byDay[d]||0));
+   const reps=t.reps.map(r=>({n:r[0],s:stat([r[1]],days)}));const mx=Math.max(1,...reps.map(r=>r.s.t));
+   h+='<div class="card'+(F.sv&&F.sv!==t.sv?' dim':'')+(F.sv===t.sv&&!F.rep?' on':'')+'" data-sv="'+t.sv+'"><div class=sv><h2><button class=nm data-a=sv data-v="'+t.sv+'">'+t.sv+'</button></h2><span class="t num">'+eur(S.t)+'</span></div>'
+    +'<div class=sub>'+g(S.o)+' заявки · '+(SP?chip(S.t,SP.t)+' '+cmp:'—')+'</div><div class=bars>';
+   for(let i=0;i<5;i++){const d=shift(WK,i),ok=wdays.includes(d)&&wd[d].has;
+    if(!ok){h+='<div><span>·</span><i class=z style="height:2px"></i><small>'+DAYS[i]+'</small></div>';continue}
+    const v=Sb.byDay[d]||0;
+    h+='<button data-a=day data-v="'+d+'" data-sv="'+t.sv+'" class="'+(F.day===d?'on':F.day?'off':'')+'" aria-label="'+DAYS[i]+' '+dm(d)+'"><span class=num>'+g(Math.round(v))+'</span><i style="height:'+Math.max(2,Math.round(v/mxb*58))+'px"></i><small>'+DAYS[i]+'</small></button>';
+   }
+   h+='</div>';
+   for(const r of reps){h+='<div class="rep'+(F.rep===r.n?' on':repSel?' off':'')+'" data-rep="'+r.n+'"><div class=l><button class=nm data-a=rep data-v="'+r.n+'">'+r.n+'</button><span class=num>'+eur(r.s.t)+'</span></div><div class="m num">'+g(r.s.o)+' заявки'+(r.s.o?' · '+g(r.s.t/r.s.o,2)+' € на заявка':'')+'</div><div class=bar><i style="width:'+Math.round(r.s.t/mx*100)+'%"></i></div></div>'}
+   h+='</div>';
+  }
+  h+='</div>';
+  h+='<details><summary>Какво още ще се попълва автоматично</summary><ul>'
+   +'<li><b>Обекти, качени в Trello</b> (Традиционен пазар, ХоРеКа): брои се от дъската на екипа. Чака достъп до дъската.</li>'
+   +'<li><b>Нови клиенти по канал</b> (Традиционен пазар, ХоРеКа): броят нови клиенти вече е в плочката „Нови обекти“. Разбивката по канал още не е сложена.</li>'
+   +'<li><b>Оферти</b>: брой направени оферти, от картите в Trello. Чака достъп до дъската.</li></ul></details>';
+  h+='<p class=note>Източник: ERP експорт (същите данни като в „Тракинг“), € без ДДС. Ден = дата на документа, събота и неделя са към понеделник. Заявка = документ. Активен обект = клиент + адрес с продажба през периода. Сравнението е за същия брой работни дни (при избран ден: същият ден преди седмица). LY е за същите по ред работни дни от декември 2025. Нов обект = първа покупка през годината (клиент + адрес; същият клиент със същия телефон и номер на адреса е същият обект), нов клиент = първа покупка на клиента през годината. Обхват: София 1–5, 7–9 (Перник); без Благоевград и дистрибутори.</p>';
+  document.getElementById('app').innerHTML=h;
+  document.getElementById('sel').onchange=e=>{WK=e.target.value;F.day=null;draw()};
+  document.getElementById('pv').onclick=()=>{if(idx>0){WK=keys[idx-1];F.day=null;draw()}};
+  document.getElementById('nx').onclick=()=>{if(idx<keys.length-1){WK=keys[idx+1];F.day=null;draw()}};
+  post();
+ }
+ document.getElementById('app').addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,v=el.dataset.v;
+  if(a==='sv'){if(F.sv===v){F.sv=null;F.rep=null}else{F.sv=v;F.rep=null}}
+  else if(a==='rep'){if(F.rep===v)F.rep=null;else{F.rep=v;F.sv=REPSV[v]}}
+  else if(a==='day'){if(F.day===v)F.day=null;else{F.day=v;const s=el.dataset.sv;if(F.sv!==s){F.sv=s;F.rep=null}}}
+  else if(a==='x'){if(v==='sv'){F.sv=null;F.rep=null}else if(v==='rep')F.rep=null;else if(v==='day')F.day=null;else{F.sv=F.rep=F.day=null}}
+  draw();
+ });
+ function post(){try{parent.postMessage({trkH:document.documentElement.scrollHeight+8},'*')}catch(e){}}
+ addEventListener('resize',post);
+ draw();
+}).catch(e=>{document.getElementById('app').textContent='Грешка при зареждане на данните: '+e});
+</script></body></html>

@@ -23,7 +23,7 @@ iframe.on{opacity:1;pointer-events:auto;filter:none}
 <div class=nav id=nav></div><button id=rf title="Обнови" style="border:0;border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;background:rgba(255,255,255,.55);color:#822134">↻</button><div class=hero>РМП Югозапад · € без ДДС</div></div>
 <div class=stage id=st></div></div>
 <script>
-const T=[['sup','Тракинг','sup.html'],['dni','По дни','dni.html'],['lkk','ЛКК','lkk-lite.html']];
+const T=[['sup','Тракинг','sup.html'],['dni','По дни','dni.html'],['lkk','ЛКК','lkk-lite.html'],['sed','Седмичен отчет SV','sedmichen.html']];
 const nav=document.getElementById('nav'),st=document.getElementById('st');
 T.forEach(([k,n,u])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;nav.appendChild(b);const f=document.createElement('iframe');f.dataset.k=k;f.dataset.u=u;st.appendChild(f);if(k==='sup')f.addEventListener('load',()=>{if(!f.getAttribute('src'))return;const d=f.contentDocument,x=d.createElement('script');x.src='sapfir.js?v='+Date.now();d.body.appendChild(x)})});
 function go(k){let sel=T.some(t=>t[0]===k)?k:'sup';try{localStorage.setItem('trk-tab',sel)}catch(e){}
