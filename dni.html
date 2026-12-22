@@ -41,7 +41,7 @@ new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterDat
 <script>
 const F=n=>Math.round(n).toLocaleString('bg-BG').replace(/\u00a0/g,' ');
 const wd=['нд','пн','вт','ср','чт','пт','сб'];
-const catOf=g=>{const c=g.split(':')[0];if(c==='2.1.2.401')return'aloe';if(c==='2.1.4.3'||c==='2.1.4.4')return'carb';if(c.startsWith('2.1.1')||c.startsWith('2.2'))return'carb';if(c.startsWith('2.1.2'))return'still';return'water'};
+const catOf=g=>{const c=g.split(':')[0];if(c==='2.1.2.401'||c==='2.1.2.101')return'aloe';if(c==='2.1.4.3'||c==='2.1.4.4')return'carb';if(c.startsWith('2.1.1')||c.startsWith('2.2'))return'carb';if(c.startsWith('2.1.2'))return'still';return'water'};
 const nz=s=>s.replace(/\s+/g,' ').trim();
 let D,sel,mode=1,open={},R,PL,svs,flt=null;
 function build(j){
