@@ -35,7 +35,7 @@ const dm=s=>s?s.slice(8)+'.'+s.slice(5,7):'',dmy=s=>s?dm(s)+'.'+s.slice(0,4):'';
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const add=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const sum=(a,f)=>a.reduce((s,x,i)=>s+f(x,i),0);
 function rowsF(c,g,from,to){return D.rows.filter(r=>(c<0?(FC<0||r[0]===FC):r[0]===c)&&(g<0||r[1]===g)&&r[2]>=from&&r[2]<=to)}
 const eur=(c,from,to)=>sum(rowsF(c,-1,from,to),r=>r[4]);
 const wdm=ym=>D.wd.filter(d=>d.startsWith(ym));
